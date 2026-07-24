@@ -1,0 +1,9 @@
+<?php $pageTitle='Home';$base='';include 'includes/header.php';
+$movies=$pdo->query("SELECT * FROM movies WHERE status='Active' ORDER BY release_date DESC LIMIT 6")->fetchAll();
+?>
+<section class="hero"><div class="container"><div class="col-lg-7"><span class="badge bg-warning text-dark mb-3">Book. Watch. Enjoy.</span><h1 class="display-3 fw-bold">Your next movie night starts here.</h1><p class="lead">Explore movies, watch trailers, compare show timings and book Gold, Platinum or Box tickets online.</p><a href="movies.php" class="btn btn-warning btn-lg">Browse Movies</a></div></div></section>
+<section class="container py-5"><div class="d-flex justify-content-between align-items-center mb-4"><h2 class="section-title">Now Showing</h2><a href="movies.php" class="btn btn-outline-dark">View all</a></div><div class="row g-4">
+<?php foreach($movies as $m): ?><div class="col-md-6 col-lg-4"><div class="card movie-card h-100"><img src="<?= e($m['poster']) ?>" alt="<?= e($m['title']) ?>"><div class="card-body"><div class="d-flex justify-content-between"><h5><?= e($m['title']) ?></h5><span>⭐ <?= e($m['rating']) ?></span></div><p class="text-muted mb-3"><?= e($m['genre']) ?> · <?= (int)$m['duration'] ?> min</p><a class="btn btn-dark w-100" href="movie-details.php?id=<?= $m['id'] ?>">View Details</a></div></div></div><?php endforeach; ?>
+</div></section>
+<section class="bg-dark text-light py-5"><div class="container"><div class="row text-center g-4"><div class="col-md-4"><h3>3 Ticket Classes</h3><p>Gold, Platinum and Box.</p></div><div class="col-md-4"><h3>Kids Concession</h3><p>Discount for ages 3–12.</p></div><div class="col-md-4"><h3>Instant Confirmation</h3><p>Get a unique booking ID.</p></div></div></div></section>
+<?php include 'includes/footer.php'; ?>

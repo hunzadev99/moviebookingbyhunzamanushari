@@ -1,0 +1,22 @@
+CREATE DATABASE IF NOT EXISTS movie_booking_system CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+USE movie_booking_system;
+
+CREATE TABLE users (id INT AUTO_INCREMENT PRIMARY KEY,name VARCHAR(100) NOT NULL,email VARCHAR(150) UNIQUE NOT NULL,phone VARCHAR(30),password VARCHAR(255) NOT NULL,status ENUM('Active','Inactive') DEFAULT 'Active',created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP);
+CREATE TABLE admins (id INT AUTO_INCREMENT PRIMARY KEY,username VARCHAR(80) UNIQUE NOT NULL,password VARCHAR(255) NOT NULL);
+CREATE TABLE movies (id INT AUTO_INCREMENT PRIMARY KEY,title VARCHAR(150) NOT NULL,description TEXT NOT NULL,genre VARCHAR(80) NOT NULL,duration INT NOT NULL,release_date DATE NOT NULL,poster VARCHAR(500) NOT NULL,trailer_url VARCHAR(500),rating DECIMAL(2,1) DEFAULT 0,status ENUM('Active','Inactive') DEFAULT 'Active',created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP);
+CREATE TABLE theatres (id INT AUTO_INCREMENT PRIMARY KEY,name VARCHAR(150) NOT NULL,location VARCHAR(255) NOT NULL,total_seats INT DEFAULT 200,status ENUM('Active','Inactive') DEFAULT 'Active');
+CREATE TABLE shows (id INT AUTO_INCREMENT PRIMARY KEY,movie_id INT NOT NULL,theatre_id INT NOT NULL,show_date DATE NOT NULL,show_time TIME NOT NULL,gold_price DECIMAL(10,2) NOT NULL,platinum_price DECIMAL(10,2) NOT NULL,box_price DECIMAL(10,2) NOT NULL,status ENUM('Active','Inactive') DEFAULT 'Active',FOREIGN KEY(movie_id) REFERENCES movies(id) ON DELETE CASCADE,FOREIGN KEY(theatre_id) REFERENCES theatres(id) ON DELETE CASCADE);
+CREATE TABLE bookings (id INT AUTO_INCREMENT PRIMARY KEY,user_id INT NOT NULL,show_id INT NOT NULL,booking_date DATETIME NOT NULL,class ENUM('Gold','Platinum','Box') NOT NULL,quantity INT NOT NULL,children_count INT DEFAULT 0,discount_amount DECIMAL(10,2) DEFAULT 0,total_amount DECIMAL(10,2) NOT NULL,booking_status ENUM('Pending','Confirmed','Cancelled') DEFAULT 'Pending',FOREIGN KEY(user_id) REFERENCES users(id) ON DELETE CASCADE,FOREIGN KEY(show_id) REFERENCES shows(id) ON DELETE CASCADE);
+CREATE TABLE reviews (id INT AUTO_INCREMENT PRIMARY KEY,user_id INT NOT NULL,movie_id INT NOT NULL,rating TINYINT NOT NULL,review TEXT NOT NULL,created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,UNIQUE KEY user_movie(user_id,movie_id),FOREIGN KEY(user_id) REFERENCES users(id) ON DELETE CASCADE,FOREIGN KEY(movie_id) REFERENCES movies(id) ON DELETE CASCADE);
+CREATE TABLE payments (id INT AUTO_INCREMENT PRIMARY KEY,booking_id INT UNIQUE NOT NULL,payment_method VARCHAR(80) NOT NULL,amount DECIMAL(10,2) NOT NULL,payment_status ENUM('Paid','Unpaid','Failed') DEFAULT 'Unpaid',transaction_id VARCHAR(100),created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,FOREIGN KEY(booking_id) REFERENCES bookings(id) ON DELETE CASCADE);
+
+-- Passwords: admin123 and user123
+INSERT INTO admins(username,password) VALUES ('admin','$2y$12$d7bgi17iiPwwr/P1ELfn5ujspGwWP3ll1Fy0duCzF27CwUZk5SpgC');
+INSERT INTO users(name,email,phone,password) VALUES ('Demo User','user@example.com','03001234567','$2y$12$Lkqm.R53agtnW2HdV/iKiuP35luU4880d3oniWYLJTbgwYWjs01CW');
+INSERT INTO theatres(name,location,total_seats) VALUES ('Cinepax','Ocean Mall, Karachi',250),('Nueplex','DHA, Karachi',320),('Atrium Cinema','Saddar, Karachi',180);
+INSERT INTO movies(title,description,genre,duration,release_date,poster,trailer_url,rating) VALUES
+('Interstellar','A team of explorers travels through a wormhole in space in an attempt to ensure humanity survival.','Sci-Fi',169,'2014-11-07','https://images.unsplash.com/photo-1446776811953-b23d57bd21aa?auto=format&fit=crop&w=700&q=80','https://www.youtube.com/embed/zSWdZVtXT7E',4.8),
+('The Dark Knight','Batman faces a criminal mastermind whose reign of chaos pushes Gotham and its heroes to their limits.','Action',152,'2008-07-18','https://images.unsplash.com/photo-1500530855697-b586d89ba3ee?auto=format&fit=crop&w=700&q=80','https://www.youtube.com/embed/EXeTwQWrcwY',4.9),
+('Avatar: The Way of Water','The Sully family faces new dangers and explores the oceans of Pandora.','Adventure',192,'2022-12-16','https://images.unsplash.com/photo-1518709268805-4e9042af9f23?auto=format&fit=crop&w=700&q=80','https://www.youtube.com/embed/d9MyW72ELq0',4.5);
+INSERT INTO shows(movie_id,theatre_id,show_date,show_time,gold_price,platinum_price,box_price) VALUES
+(1,1,DATE_ADD(CURDATE(),INTERVAL 1 DAY),'12:00:00',500,800,1200),(1,2,DATE_ADD(CURDATE(),INTERVAL 1 DAY),'18:00:00',550,850,1250),(2,3,DATE_ADD(CURDATE(),INTERVAL 2 DAY),'15:00:00',500,800,1200),(3,1,DATE_ADD(CURDATE(),INTERVAL 2 DAY),'21:00:00',600,900,1400);

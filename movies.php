@@ -1,0 +1,8 @@
+<?php $pageTitle='Movies';$base='';include 'includes/header.php';
+$q=trim($_GET['q']??'');$genre=trim($_GET['genre']??'');
+$sql="SELECT * FROM movies WHERE status='Active'";$params=[];
+if($q!==''){$sql.=" AND (title LIKE ? OR description LIKE ?)";$params[]="%$q%";$params[]="%$q%";}
+if($genre!==''){$sql.=" AND genre=?";$params[]=$genre;}$sql.=" ORDER BY release_date DESC";$st=$pdo->prepare($sql);$st->execute($params);$movies=$st->fetchAll();$genres=$pdo->query("SELECT DISTINCT genre FROM movies WHERE status='Active' ORDER BY genre")->fetchAll();
+?><div class="container py-5"><h1 class="section-title mb-4">Movies</h1><form class="row g-2 mb-4"><div class="col-md-7"><input class="form-control" name="q" value="<?= e($q) ?>" placeholder="Search movies..."></div><div class="col-md-3"><select class="form-select" name="genre"><option value="">All genres</option><?php foreach($genres as $g): ?><option <?= $genre===$g['genre']?'selected':'' ?>><?= e($g['genre']) ?></option><?php endforeach; ?></select></div><div class="col-md-2"><button class="btn btn-warning w-100">Filter</button></div></form><div class="row g-4">
+<?php foreach($movies as $m): ?><div class="col-sm-6 col-lg-4"><div class="card movie-card h-100"><img src="<?= e($m['poster']) ?>"><div class="card-body"><h5><?= e($m['title']) ?></h5><p class="text-muted"><?= e($m['genre']) ?> · <?= (int)$m['duration'] ?> min · ⭐ <?= e($m['rating']) ?></p><a class="btn btn-dark w-100" href="movie-details.php?id=<?= $m['id'] ?>">Details & Shows</a></div></div></div><?php endforeach; ?>
+<?php if(!$movies): ?><p>No movies found.</p><?php endif; ?></div></div><?php include 'includes/footer.php'; ?>
